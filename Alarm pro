@@ -1,0 +1,28 @@
+name: Build TarunAlarm APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip TarunAlarm project
+        run: unzip -o TarunAlarm-Pro-Project.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Debug APK
+        working-directory: TarunAlarm
+        run: gradle testDebugUnitTest assembleDebug --no-daemon
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TarunAlarm-debug-apk
+          path: TarunAlarm/app/build/outputs/apk/debug/*.apk
